@@ -11,7 +11,7 @@ $('meta').innerHTML = [['อัปเดตล่าสุด',D.updated],['ผ�
   .map(([a,b]) => `<div>${a}: ${esc(b)}</div>`).join('');
 
 /* กลุ่มงาน และ SOP */
-$('groups').innerHTML = D.groups.map(g => `<article><h3>${esc(g.name)}</h3><div>${esc(g.scope)}</div><span class="tag">ติดต่อเรื่อง</span>${esc(g.ask)}</article>`).join('');
+$('groups').innerHTML = D.groups.map(g => `<article><h3>${esc(g.name)}</h3><div>${esc(g.scope)}</div><span class="tag">ติดต่อเรื่อง</span>${esc(g.ask)}<div>${g.pdf ? `<a href="${esc(encodeURI(g.pdf))}" target="_blank" rel="noopener noreferrer">เปิดคู่มือ PDF</a>` : 'ยังไม่มีคู่มือ'}</div></article>`).join('');
 $('sopList').innerHTML = D.sops.map((s,i) => `<details id="sop-${i}"><summary>${esc(s.title)}</summary><ol>${s.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="note">ข้อควรระวัง: ${esc(s.note)}</p>${s.pdf ? link(s.pdf,'เปิดคู่มือ PDF') : ''}</details>`).join('');
 
 /* แบบฟอร์มและตัวกรอง */
