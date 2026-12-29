@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คลังความรู้ กองยุทธศาสตร์และแผน</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@600;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- แถบเมนู -->
+<header class="nav">
+  <a class="brand" href="#home">คลังความรู้ กยผ.</a>
+  <button id="burger" aria-label="เปิดเมนู" aria-expanded="false">☰</button>
+  <nav id="menu">
+    <a href="#home">หน้าแรก</a><a href="#about">ภาพรวมกอง</a><a href="#sop">ขั้นตอนงาน</a><a href="#forms">แบบฟอร์ม</a><a href="#faq">FAQ</a>
+  </nav>
+  <button id="searchBtn">ค้นหา</button>
+</header>
+
+<main>
+  <section id="home">
+    <h1 id="title"></h1>
+    <p id="welcome"></p>
+    <!-- ค้นหารวม -->
+    <input id="search" type="search" placeholder="ค้นหาขั้นตอนงาน แบบฟอร์ม หรือคำถาม" aria-label="ค้นหา">
+    <div id="results" aria-live="polite"></div>
+    <div class="notice" id="notice"></div>
+    <div class="quick">
+      <a href="#about">ภาพรวมกอง</a><a href="#sop">ขั้นตอนงาน</a><a href="#forms">แบบฟอร์ม</a><a href="#faq">คำถามที่พบบ่อย</a>
+    </div>
+    <h2>เช็กลิสต์สัปดาห์แรก</h2>
+    <progress id="bar" value="0" max="1"></progress>
+    <p id="barText"></p>
+    <ul id="checklist"></ul>
+    <button id="reset">รีเซ็ตเช็กลิสต์</button>
+  </section>
+
+  <section id="about"><h2>ภาพรวมหน้าที่ของกอง</h2><p id="mission"></p><div id="groups" class="rows"></div></section>
+  <section id="sop"><h2>ขั้นตอนการทำงานพื้นฐาน</h2><div id="sopList"></div></section>
+  <section id="forms">
+    <h2>แบบฟอร์มและเทมเพลต</h2>
+    <div class="filters"><select id="fCat" aria-label="หมวดงาน"></select><select id="fType" aria-label="ประเภทไฟล์"></select></div>
+    <div id="formList" class="rows"></div>
+  </section>
+  <section id="faq"><h2>คำถามที่พบบ่อย</h2><div id="faqTabs" class="filters"></div><div id="faqList"></div></section>
+</main>
+
+<footer>
+  <div id="meta"></div>
+  <button id="adminBtn">คู่มือผู้ดูแลระบบ (1 หน้า)</button>
+</footer>
+
+<dialog id="admin">
+  <h2>คู่มือผู้ดูแลระบบ</h2>
+  <ol>
+    <li>เปิด repository บน GitHub แล้วคลิกไฟล์ <b>data.js</b></li>
+    <li>กดไอคอนดินสอ (Edit this file)</li>
+    <li>แก้เฉพาะข้อความในเครื่องหมายคำพูด ห้ามลบ , { } [ ]</li>
+    <li>เปลี่ยนลิงก์แบบฟอร์มที่ช่อง <b>url</b> ของรายการนั้น</li>
+    <li>แก้ <b>updated</b> และ <b>version</b> แล้วกด Commit changes</li>
+    <li>รอสักครู่แล้วรีเฟรชหน้าเว็บ ถ้าหน้าว่าง ให้ย้อนดูการแก้ไขล่าสุดใน History</li>
+  </ol>
+  <p>ห้ามใส่เอกสารลับหรือข้อมูลส่วนบุคคล</p>
+  <form method="dialog"><button>ปิด</button></form>
+</dialog>
+
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
