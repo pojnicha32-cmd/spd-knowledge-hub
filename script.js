@@ -10,29 +10,6 @@ const link = (url, label) => /^https?:\/\//.test(url)
 $('meta').innerHTML = [['อัปเดตล่าสุด',D.updated],['ผู้ตรวจสอบ/อนุมัติเนื้อหา',D.approver],['เวอร์ชันคู่มือ',D.version],['ติดต่อส่วนกลาง',D.contact]]
   .map(([a,b]) => `<div>${a}: ${esc(b)}</div>`).join('');
 
-/* เช็กลิสต์ (บันทึกในเบราว์เซอร์) */
-const KEY = 'kyp-checklist';
-let done = [];
-try { done = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
-function drawChecks() {
-  $('checklist').innerHTML = D.checklist.map(c => `<li><label><input type="checkbox" value="${esc(c.id)}" ${done.includes(c.id)?'checked':''}> ${esc(c.text)}</label></li>`).join('');
-  progress();
-}
-function progress() {
-  const n = D.checklist.filter(c => done.includes(c.id)).length;
-  $('bar').max = D.checklist.length || 1;
-  $('bar').value = n;
-  $('barText').textContent = `ทำแล้ว ${n} จาก ${D.checklist.length} ข้อ`;
-}
-function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
-$('checklist').onchange = e => {
-  done = done.filter(x => x !== e.target.value);
-  if (e.target.checked) done.push(e.target.value);
-  save(); progress();
-};
-$('reset').onclick = () => { done = []; save(); drawChecks(); };
-drawChecks();
-
 /* กลุ่มงาน และ SOP */
 $('groups').innerHTML = D.groups.map(g => `<article><h3>${esc(g.name)}</h3><div>${esc(g.scope)}</div><span class="tag">ติดต่อเรื่อง</span>${esc(g.ask)}</article>`).join('');
 $('sopList').innerHTML = D.sops.map((s,i) => `<details id="sop-${i}"><summary>${esc(s.title)}</summary><ol>${s.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="note">ข้อควรระวัง: ${esc(s.note)}</p>${s.pdf ? link(s.pdf,'เปิดคู่มือ PDF') : ''}</details>`).join('');
@@ -76,16 +53,32 @@ $('search').oninput = () => {
 $('results').onclick = e => {
   const a = e.target.closest('a'); if (!a) return;
   e.preventDefault();
-  const id = a.hash.slice(1);
-  // ล้างตัวกรองก่อน เพื่อให้รายการที่ค้นเจอแสดงแน่นอน
-  if (id.startsWith('form-')) { $('fCat').value = $('fType').value = ''; drawForms(); }
-  if (id.startsWith('faq-')) { faqCat = 'ทั้งหมด'; drawFaq(); }
-  const el = $(id); el.open = true; el.scrollIntoView();
+  if (location.hash === a.hash) route(); else location.hash = a.hash;
 };
+
+/* สลับหน้าตามลิงก์ท้าย URL เช่น #sop หรือ #faq */
+function route() {
+  const id = location.hash.slice(1);
+  const prefix = id.split('-')[0];
+  const names = { home:'home', about:'about', sop:'sop', forms:'forms', form:'forms', faq:'faq' };
+  const page = names[prefix] || 'home';
+  document.querySelectorAll('main>section').forEach(s => s.classList.toggle('active', s.id === page));
+  document.querySelectorAll('#menu a').forEach(a => a.hash === '#' + page
+    ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  if (!id.includes('-')) return;
+  // เปิดรายการที่ค้นเจอ โดยล้างตัวกรองก่อน
+  if (prefix === 'form') { $('fCat').value = $('fType').value = ''; drawForms(); }
+  if (prefix === 'faq') { faqCat = 'ทั้งหมด'; drawFaq(); }
+  const el = $(id);
+  if (el) { el.open = true; el.scrollIntoView(); }
+}
+window.addEventListener('hashchange', route);
+route();
 
 /* เมนูมือถือ ปุ่มค้นหา และคู่มือผู้ดูแล */
 const toggle = open => { $('menu').classList.toggle('open', open); $('burger').setAttribute('aria-expanded', open); };
 $('burger').onclick = () => toggle(!$('menu').classList.contains('open'));
 $('menu').onclick = () => toggle(false);
-$('searchBtn').onclick = () => { $('home').scrollIntoView(); $('search').focus({preventScroll:true}); };
+$('searchBtn').onclick = () => { location.hash = 'home'; route(); $('search').focus({preventScroll:true}); };
 $('adminBtn').onclick = () => $('admin').showModal();
